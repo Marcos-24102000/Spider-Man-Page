@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spider-Man: Experiencia Arácnida Interactiva</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Oswald:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom Tailwind Configuration for Theme Colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        oswald: ['Oswald', 'sans-serif'],
+                    },
+                    colors: {
+                        spideyRed: {
+                            DEFAULT: '#e21b22',
+                            dark: '#b31117',
+                            glow: '#ff333a'
+                        },
+                        spideyBlue: {
+                            DEFAULT: '#005a9c',
+                            dark: '#003a66',
+                            glow: '#0084ff'
+                        },
+                        spideyBlack: '#0a0a0c',
+                        milesRed: '#e50914',
+                        gwenPink: '#ff7ebb',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0a0a0c;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #e21b22;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff333a;
+        }
+
+        /* Spidey Sense Tingling Effect */
+        @keyframes spideySense {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 235, 59, 0.7);
+                outline: 3px solid rgba(255, 235, 59, 0.5);
+            }
+
+            50% {
+                box-shadow: 0 0 20px 10px rgba(255, 87, 34, 0.5);
+                outline: 15px solid rgba(255, 87, 34, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 235, 59, 0);
+                outline: 3px solid rgba(255, 235, 59, 0);
+            }
+        }
+
+        .spidey-sense-active {
+            animation: spideySense 0.8s infinite ease-in-out;
+        }
+
+        /* Hologram Scanlines Effect */
+        .hologram-container::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 255, 0, 0.06));
+            z-index: 2;
+            background-size: 100% 4px, 6px 100%;
+            pointer-events: none;
+        }
+
+        .hologram-scan {
+            position: absolute;
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+            animation: scan 4s linear infinite;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        @keyframes scan {
+            0% {
+                top: 0%;
+            }
+
+            50% {
+                top: 100%;
+            }
+
+            100% {
+                top: 0%;
+            }
+        }
+
+        /* Universe dimension flash effect */
+        #dimension-flash {
+            pointer-events: none;
+            mix-blend-mode: screen;
+            transition: opacity 0.4s ease-out;
+        }
+    </style>
+</head>
+
+<body class="bg-spideyBlack text-white overflow-x-hidden font-sans">
+
+    <!-- Fullscreen Three.js Canvas Container -->
+    <div id="canvas-container" class="fixed inset-0 z-0 pointer-events-auto"></div>
+
+    <!-- UI Overlay HUD -->
+    <div class="fixed top-0 left-0 w-full h-1 bg-neutral-800 z-50">
+        <div id="scroll-progress" class="h-full bg-spideyRed w-0 transition-all duration-100 shadow-[0_0_10px_#e21b22]">
+        </div>
+    </div>
+
+    <!-- Fullscreen dimensional flash overlay -->
+    <div id="dimension-flash" class="fixed inset-0 z-40 bg-white opacity-0"></div>
+
+    <!-- Custom Header/Nav -->
+    <header
+        class="fixed top-0 left-0 w-full z-40 bg-gradient-to-b from-spideyBlack to-transparent px-6 py-4 md:px-12 flex justify-between items-center transition-all duration-300"
+        id="main-header">
+        <div class="flex items-center space-x-3 cursor-pointer" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+            <!-- Classic Spider Logo matching the Peter Parker card -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="2.5em" height="2.5em" viewBox="0 0 512 512">
+                <path d="M0 0h512v512H0z" fill="none" />
+                <path fill="currentColor"
+                    d="M256 24c-96 0-160 80-160 160c0 192 80 304 160 304s160-112 160-304c0-80-64-160-160-160M128 168c7.8 32 35 91.9 96 128l-48 48c-67.7-41.1-64-144-48-176m256 0c16 32 19.7 134.9-48 176l-48-48c61-36.1 88.2-96 96-128" />
+            </svg>
+            <span class="font-oswald text-2xl font-bold tracking-widest text-white uppercase">SPIDEY<span
+                    class="text-spideyRed">WEB</span></span>
+        </div>
+
+        <!-- Desktop Nav Items -->
+        <nav class="hidden md:flex space-x-8 font-oswald text-lg tracking-wider">
+            <a href="#hero" class="hover:text-spideyRed transition duration-300 relative group py-1">
+                INICIO
+                <span
+                    class="absolute bottom-0 left-0 w-0 h-0.5 bg-spideyRed transition-all duration-300 group-hover:w-full"></span>
+            </a>
+            <a href="#heroes" class="hover:text-spideyRed transition duration-300 relative group py-1">
+                HÉROES
+                <span
+                    class="absolute bottom-0 left-0 w-0 h-0.5 bg-spideyRed transition-all duration-300 group-hover:w-full"></span>
+            </a>
+            <a href="#suits" class="hover:text-spideyRed transition duration-300 relative group py-1">
+                TRAJES
+                <span
+                    class="absolute bottom-0 left-0 w-0 h-0.5 bg-spideyRed transition-all duration-300 group-hover:w-full"></span>
+            </a>
+            <a href="#trainer" class="hover:text-spideyRed transition duration-300 relative group py-1">
+                ENTRENAMIENTO
+                <span
+                    class="absolute bottom-0 left-0 w-0 h-0.5 bg-spideyRed transition-all duration-300 group-hover:w-full"></span>
+            </a>
+        </nav>
+
+        <!-- Dynamic Action Button: Spidey Sense Indicator -->
+        <button id="spidey-sense-trigger"
+            class="relative group bg-spideyRed hover:bg-spideyRed-dark text-white font-oswald px-5 py-2.5 rounded-full flex items-center space-x-2 transition duration-300 shadow-lg shadow-spideyRed/40 overflow-hidden">
+            <span
+                class="absolute inset-0 w-full h-full bg-white/20 transform -skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></span>
+            <i class="fa-solid fa-bolt text-yellow-300 animate-bounce"></i>
+            <span class="tracking-wider text-sm font-bold">SENTIDO ARÁCNIDO</span>
+        </button>
+    </header>
+
+    <!-- Fullscreen tingling overlay (activated by Spidey Sense) -->
+    <div id="spidey-sense-overlay"
+        class="fixed inset-0 z-30 pointer-events-none opacity-0 transition-opacity duration-300 bg-gradient-to-r from-yellow-500/10 via-red-600/20 to-yellow-500/10 border-[15px] border-yellow-400/0">
+    </div>
+
+    <!-- Content wrapper that overlays the 3D Canvas -->
+    <main class="relative z-10 w-full">
+
+        <!-- HERO SECTION - Semi transparent background to let the 3D canvas shine -->
+        <section id="hero"
+            class="min-h-screen flex flex-col justify-between items-center px-6 pt-32 pb-16 relative md:px-12 overflow-hidden bg-spideyBlack/30 backdrop-blur-[2px]">
+            <div class="m-auto text-center max-w-4xl flex flex-col items-center">
+                <!-- Badge -->
+                <div
+                    class="inline-flex items-center space-x-2 bg-spideyRed/20 border border-spideyRed/50 px-4 py-1.5 rounded-full mb-6 backdrop-blur-md animate-bounce">
+                    <span class="w-2 h-2 rounded-full bg-spideyRed shadow-[0_0_8px_#e21b22]"></span>
+                    <span
+                        class="text-xs uppercase tracking-widest font-bold text-spideyRed-glow font-oswald">EXPERIENCIA
+                        MULTIVERSO 3D</span>
+                </div>
+
+                <!-- Epic Main Title -->
+                <h1
+                    class="font-oswald text-6xl md:text-9xl font-extrabold tracking-tighter uppercase leading-none drop-shadow-2xl text-white mb-4">
+                    UN GRAN <span
+                        class="text-transparent bg-clip-text bg-gradient-to-r from-spideyRed to-spideyRed-glow">PODER</span>
+                </h1>
+                <h2
+                    class="font-oswald text-4xl md:text-7xl font-bold tracking-tight uppercase leading-none text-neutral-300 mb-8">
+                    CONLLEVA UNA GRAN <span
+                        class="underline decoration-spideyBlue decoration-4 underline-offset-8">RESPONSABILIDAD</span>
+                </h2>
+
+                <p
+                    class="text-neutral-400 text-base md:text-xl max-w-2xl font-light leading-relaxed mb-10 drop-shadow-md">
+                    Sumergite en las profundidades del Spider-Verse. Controlá la red interdimensional, descubrí los
+                    secretos de cada traje y defendé la ciudad de los mayores peligros.
+                </p>
+
+                <!-- Scroll Down Prompt / Action buttons -->
+                <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-6">
+                    <a href="#heroes"
+                        class="bg-gradient-to-r from-spideyRed to-spideyRed-glow hover:scale-105 transition-transform duration-300 font-oswald text-lg px-8 py-4 rounded-xl shadow-lg shadow-spideyRed/50 tracking-wider font-semibold">
+                        EXPLORAR EL UNIVERSO <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </a>
+                    <button id="hero-web-shoot"
+                        class="border border-white/20 hover:border-spideyRed hover:bg-spideyRed/10 transition duration-300 font-oswald text-lg px-8 py-4 rounded-xl tracking-wider font-semibold backdrop-blur-md">
+                        <i class="fa-solid fa-crosshairs mr-2"></i> DISPARAR RED
+                    </button>
+                </div>
+            </div>
+
+            <!-- Animated Mouse Icon for Scroll indicator -->
+            <div class="flex flex-col items-center animate-bounce mt-auto">
+                <span class="text-xs text-neutral-500 font-oswald tracking-widest mb-2">HACÉ SCROLL PARA VIAJAR POR LA
+                    RED</span>
+                <div class="w-6 h-10 border-2 border-neutral-600 rounded-full flex justify-center p-1">
+                    <span class="w-1.5 h-3 bg-spideyRed rounded-full animate-scrollIndicator"></span>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- THE HEROES OF THE MULTIVERSE - More transparent for better background rendering -->
+        <section id="heroes"
+            class="min-h-screen py-24 px-6 md:px-12 lg:px-24 bg-gradient-to-b from-spideyBlack/20 via-spideyBlack/40 to-spideyBlack/70 backdrop-blur-[3px] flex flex-col justify-center relative">
+            <div class="max-w-7xl mx-auto w-full">
+                <div class="text-center md:text-left mb-16">
+                    <h3 class="font-oswald text-spideyRed text-xl font-bold tracking-widest uppercase mb-2">PROTECTORES
+                        DEL MULTIVERSO</h3>
+                    <h2 class="font-oswald text-4xl md:text-6xl font-extrabold tracking-tight uppercase">ELÍGE TU HÉROE
+                    </h2>
+                    <p class="text-neutral-300 mt-4 max-w-xl">Hacé clic en cualquiera de las variantes arácnidas para
+                        sintonizar el entorno 3D de fondo y descubrir sus características únicas.</p>
+                </div>
+
+                <!-- Heroes Grid Interface -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+                    <!-- Card 1: Peter Parker (Active by default) -->
+                    <div id="card-peter"
+                        class="hero-card group relative bg-neutral-900/85 border-2 border-spideyRed/70 rounded-2xl p-8 overflow-hidden backdrop-blur-md cursor-pointer transition-all duration-300 hover:scale-[1.02] shadow-[0_0_30px_rgba(226,27,34,0.3)]"
+                        onclick="changeUniverse('peter', event)">
+                        <div
+                            class="absolute -right-10 -top-10 w-32 h-32 bg-spideyRed/10 rounded-full blur-2xl group-hover:bg-spideyRed/25 transition-all duration-500">
+                        </div>
+                        <div class="flex justify-between items-start mb-6">
+                            <span
+                                class="status-badge font-oswald text-[11px] tracking-widest bg-spideyRed/30 text-spideyRed px-3 py-1.5 rounded-full font-bold uppercase">●
+                                Sintonizado</span>
+                            <i class="fa-solid fa-spider text-4xl text-spideyRed transition duration-500"></i>
+                        </div>
+                        <h4 class="font-oswald text-3xl font-bold mb-2 text-white">PETER PARKER</h4>
+                        <p class="text-sm font-semibold text-spideyBlue-glow uppercase tracking-widest mb-4">El
+                            Espectacular Spider-Man</p>
+                        <p class="text-neutral-400 text-sm leading-relaxed mb-6">El héroe original de Queens. Equipado
+                            con su agudo ingenio, genio científico y un sentido del deber inquebrantable nacido de la
+                            tragedia.</p>
+
+                        <!-- Stats bar -->
+                        <div class="space-y-3">
+                            <div>
+                                <div class="flex justify-between text-xs text-neutral-500 mb-1">
+                                    <span>INTELIGENCIA</span>
+                                    <span class="font-bold text-white">95%</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-neutral-800 rounded-full overflow-hidden">
+                                    <div class="h-full bg-spideyRed w-[95%]"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs text-neutral-500 mb-1">
+                                    <span>FUERZA</span>
+                                    <span class="font-bold text-white">85%</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-neutral-800 rounded-full overflow-hidden">
+                                    <div class="h-full bg-spideyRed w-[85%]"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Miles Morales -->
+                    <div id="card-miles"
+                        class="hero-card group relative bg-neutral-900/60 border-2 border-neutral-800/80 rounded-2xl p-8 overflow-hidden backdrop-blur-md cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:border-milesRed/50"
+                        onclick="changeUniverse('miles', event)">
+                        <div
+                            class="absolute -right-10 -top-10 w-32 h-32 bg-milesRed/10 rounded-full blur-2xl group-hover:bg-milesRed/25 transition-all duration-500">
+                        </div>
+                        <div class="flex justify-between items-start mb-6">
+                            <span
+                                class="status-badge font-oswald text-[11px] tracking-widest bg-neutral-800 text-neutral-500 px-3 py-1.5 rounded-full font-bold uppercase">Sintonizar</span>
+                            <i
+                                class="fa-solid fa-bolt text-4xl text-neutral-600 group-hover:text-milesRed transition duration-500"></i>
+                        </div>
+                        <h4 class="font-oswald text-3xl font-bold mb-2 text-white group-hover:text-milesRed transition">
+                            MILES MORALES</h4>
+                        <p class="text-sm font-semibold text-neutral-400 uppercase tracking-widest mb-4">El Último
+                            Spider-Man</p>
+                        <p class="text-neutral-400 text-sm leading-relaxed mb-6">Nacido de Brooklyn. Poseedor de
+                            habilidades bio-eléctricas únicas y camuflaje activo. Marcando su propio ritmo en el
+                            multiverso.</p>
+
+                        <!-- Stats bar -->
+                        <div class="space-y-3">
+                            <div>
+                                <div class="flex justify-between text-xs text-neutral-500 mb-1">
+                                    <span>VENOM BLAST (BIO-ELECTRICIDAD)</span>
+                                    <span class="font-bold text-white">100%</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-neutral-800 rounded-full overflow-hidden">
+                                    <div class="h-full bg-milesRed w-full"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs text-neutral-500 mb-1">
+                                    <span>SIGILO</span>
+                                    <span class="font-bold text-white">90%</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-neutral-800 rounded-full overflow-hidden">
+                                    <div class="h-full bg-milesRed w-[90%]"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Gwen Stacy -->
+                    <div id="card-gwen"
+                        class="hero-card group relative bg-neutral-900/60 border-2 border-neutral-800/80 rounded-2xl p-8 overflow-hidden backdrop-blur-md cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:border-gwenPink/50"
+                        onclick="changeUniverse('gwen', event)">
+                        <div
+                            class="absolute -right-10 -top-10 w-32 h-32 bg-gwenPink/10 rounded-full blur-2xl group-hover:bg-gwenPink/25 transition-all duration-500">
+                        </div>
+                        <div class="flex justify-between items-start mb-6">
+                            <span
+                                class="status-badge font-oswald text-[11px] tracking-widest bg-neutral-800 text-neutral-500 px-3 py-1.5 rounded-full font-bold uppercase">Sintonizar</span>
+                            <i
+                                class="fa-solid fa-music text-4xl text-neutral-600 group-hover:text-gwenPink transition duration-500"></i>
+                        </div>
+                        <h4 class="font-oswald text-3xl font-bold mb-2 text-white group-hover:text-gwenPink transition">
+                            GWEN STACY</h4>
+                        <p class="text-sm font-semibold text-gwenPink uppercase tracking-widest mb-4">Spider-Gwen /
+                            Ghost-Spider</p>
+                        <p class="text-neutral-400 text-sm leading-relaxed mb-6">La baterista con dotes arácnidas.
+                            Combina un estilo de lucha acrobático y fluido, inspirado en el baile, con una elegancia
+                            inigualable.</p>
+
+                        <!-- Stats bar -->
+                        <div class="space-y-3">
+                            <div>
+                                <div class="flex justify-between text-xs text-neutral-500 mb-1">
+                                    <span>AGILIDAD ACROBÁTICA</span>
+                                    <span class="font-bold text-white">98%</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-neutral-800 rounded-full overflow-hidden">
+                                    <div class="h-full bg-gwenPink w-[98%]"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs text-neutral-500 mb-1">
+                                    <span>VELOCIDAD DE REACCIÓN</span>
+                                    <span class="font-bold text-white">92%</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-neutral-800 rounded-full overflow-hidden">
+                                    <div class="h-full bg-gwenPink w-[92%]"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+        <!-- THE AMAZING SUITS SHOWROOM -->
+        <section id="suits"
+            class="min-h-screen py-24 px-6 md:px-12 lg:px-24 bg-gradient-to-b from-spideyBlack/60 via-neutral-950/80 to-spideyBlack flex flex-col justify-center relative">
+            <div class="max-w-7xl mx-auto w-full">
+                <div class="text-center mb-16">
+                    <h3 class="font-oswald text-spideyBlue-glow text-xl font-bold tracking-widest uppercase mb-2">
+                        ARMERÍA ARÁCNIDA</h3>
+                    <h2 class="font-oswald text-4xl md:text-6xl font-extrabold tracking-tight uppercase">TRAJES DE
+                        COMBATE</h2>
+                    <p class="text-neutral-400 mt-4 max-w-xl mx-auto">Seleccioná un diseño para renderizar su modelo
+                        multiversal y analizar sus especificaciones técnicas de protección y agilidad.</p>
+                </div>
+
+                <!-- Custom suit slider / interface -->
+                <div class="flex flex-col lg:flex-row gap-12 items-stretch justify-between">
+                    <!-- Left: Interactive Suit Details and Selection -->
+                    <div class="w-full lg:w-1/2 flex flex-col justify-between">
+                        
+                        <div>
+                            <!-- Custom Buttons to Select Suits with unique hover borders -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                                <button onclick="selectSuit('classic')" id="btn-suit-classic"
+                                    class="suit-btn px-4 py-4 bg-neutral-900/80 border-2 border-transparent text-neutral-400 rounded-xl font-oswald tracking-wider font-semibold transition-all duration-300 hover:text-white hover:border-spideyRed hover:shadow-[0_0_15px_rgba(226,27,34,0.4)]">
+                                    CLÁSICO
+                                </button>
+                                <button onclick="selectSuit('symbiote')" id="btn-suit-symbiote"
+                                    class="suit-btn px-4 py-4 bg-neutral-900/80 border-2 border-transparent text-neutral-400 rounded-xl font-oswald tracking-wider font-semibold transition-all duration-300 hover:text-white hover:border-neutral-500 hover:shadow-[0_0_15px_rgba(255,255,255,0.15)]">
+                                    SIMBIONTE
+                                </button>
+                                <button onclick="selectSuit('ironspider')" id="btn-suit-ironspider"
+                                    class="suit-btn px-4 py-4 bg-neutral-900/80 border-2 border-transparent text-neutral-400 rounded-xl font-oswald tracking-wider font-semibold transition-all duration-300 hover:text-white hover:border-yellow-500 hover:shadow-[0_0_15px_rgba(234,179,8,0.4)]">
+                                    IRON SPIDER
+                                </button>
+                            </div>
+
+                            <!-- Card detailing the selected suit - FIXED HEIGHT to avoid layout shifting -->
+                            <div id="suit-detail-card"
+                                class="bg-gradient-to-br from-neutral-900 to-neutral-950 border border-neutral-800 p-8 rounded-2xl relative overflow-hidden shadow-2xl transition-all duration-500 min-h-[420px] md:min-h-[380px] flex flex-col justify-between">
+                                <!-- Glowing absolute corner background matching the suit -->
+                                <div id="suit-glow-bg"
+                                    class="absolute -bottom-24 -right-24 w-64 h-64 bg-spideyRed/10 rounded-full blur-3xl transition-all duration-500">
+                                </div>
+
+                                <div class="relative z-10 flex flex-col h-full justify-between gap-4">
+                                    <div class="suit-content-animate">
+                                        <h3 id="suit-title"
+                                            class="font-oswald text-4xl font-extrabold text-white mb-2 uppercase">TRAJE CLÁSICO
+                                        </h3>
+                                        <p id="suit-subtitle"
+                                            class="text-spideyRed font-semibold tracking-wider uppercase text-sm mb-4">El
+                                            guardián tradicional de Nueva York</p>
+
+                                        <p id="suit-desc" class="text-neutral-300 leading-relaxed text-sm">
+                                            El traje clásico icónico de Peter Parker. Tejido elástico sintético con refuerzo de
+                                            kevlar de bajo impacto. Ideal para una agilidad óptima y balanceo fluido en los
+                                            rascacielos.
+                                        </p>
+                                    </div>
+
+                                    <div class="grid grid-cols-3 gap-4 border-t border-neutral-800/80 pt-4 suit-stats-animate">
+                                        <div>
+                                            <p class="text-[10px] text-neutral-500 mb-1">PROTECCIÓN</p>
+                                            <p id="stat-protect" class="font-oswald text-2xl font-bold text-white">65%</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-[10px] text-neutral-500 mb-1">AGILIDAD</p>
+                                            <p id="stat-agile" class="font-oswald text-2xl font-bold text-white">98%</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-[10px] text-neutral-500 mb-1">SENSORES TECH</p>
+                                            <p id="stat-tech" class="font-oswald text-2xl font-bold text-white">40%</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Local Image Showcase Container -->
+                    <div class="w-full lg:w-1/2 flex justify-center items-center relative">
+                        <!-- Hologram base rings -->
+                        <div
+                            class="absolute w-72 h-72 rounded-full border border-dashed border-neutral-800 animate-spin flex justify-center items-center">
+                            <div class="w-56 h-56 rounded-full border-2 border-dotted border-neutral-800/50"></div>
+                        </div>
+
+                        <!-- Display Container -->
+                        <div id="suit-graphic-container"
+                            class="hologram-container relative w-80 h-[420px] bg-neutral-900/60 border border-neutral-800 rounded-3xl backdrop-blur-md p-4 flex flex-col justify-between items-center overflow-hidden shadow-2xl transition duration-500">
+                            <!-- High Tech Grid -->
+                            <div
+                                class="absolute inset-0 bg-[linear-gradient(rgba(18,18,18,0.4)_1px,transparent_1px),linear-gradient(90deg,rgba(18,18,18,0.4)_1px,transparent_1px)] bg-[size:16px_16px] pointer-events-none z-10">
+                            </div>
+                            <div class="hologram-scan"></div>
+
+                            <div
+                                class="w-full flex justify-between items-center text-[10px] font-mono text-neutral-500 z-10">
+                                <span>COMPILADOR LOCAL</span>
+                                <span class="animate-pulse">● ONLINE</span>
+                            </div>
+
+                            <!-- Image Container Area -->
+                            <div
+                                class="relative w-full h-[280px] my-auto flex items-center justify-center overflow-hidden rounded-2xl z-10">
+                                <!-- Local downloaded image rendering with fallbacks -->
+                                <img id="suit-local-image" src="" alt="Traje"
+                                    class="w-full h-full object-cover rounded-2xl opacity-0 transition-all duration-500 shadow-2xl transform scale-95"
+                                    onerror="handleImageError(this)" />
+
+                                <!-- Blueprint SVG Fallback (Only shown if local image isn't found yet) -->
+                                <div id="suit-svg-fallback"
+                                    class="absolute inset-0 flex items-center justify-center p-4 opacity-0 transition-opacity duration-500 pointer-events-none">
+                                    <div id="suit-svg-icon"
+                                        class="w-48 h-48 filter drop-shadow-[0_0_15px_rgba(226,27,34,0.6)] transform hover:scale-105 transition-all duration-500">
+                                        <!-- Dynamically changed default vectors -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Hologram Data labels -->
+                            <div class="w-full space-y-1 text-center font-mono text-xs text-neutral-400 z-10">
+                                <p id="suit-serial" class="text-spideyRed-glow font-bold">MODELO: PP-616-CLASSIC</p>
+                                <p class="text-[10px] text-neutral-500">RUTA EDITABLE EN INDEX.HTML</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- WEB-SHOOTER TRAINER MINI-GAME -->
+        <section id="trainer"
+            class="min-h-screen py-24 px-6 md:px-12 lg:px-24 bg-gradient-to-b from-spideyBlack/70 to-[#0d0d12]/90 backdrop-blur-md flex flex-col justify-center relative">
+            <div class="max-w-5xl mx-auto w-full text-center">
+                <div class="mb-10">
+                    <h3 class="font-oswald text-yellow-500 text-xl font-bold tracking-widest uppercase mb-2">SIMULADOR
+                        INTERACTIVO</h3>
+                    <h2 class="font-oswald text-4xl md:text-6xl font-extrabold tracking-tight uppercase">ENTRENAMIENTO
+                        DE LANZARREDES</h2>
+                    <p class="text-neutral-300 mt-4 max-w-xl mx-auto">Poné a prueba tus reflejos arácnidos. Hacé clic o
+                        toca sobre los villanos voladores para atraparlos con tus telarañas antes de que escapen.</p>
+                </div>
+
+                <!-- Web-Shooter Game Frame -->
+                <div
+                    class="relative w-full max-w-3xl mx-auto bg-neutral-900/90 rounded-3xl border border-neutral-800 overflow-hidden shadow-2xl">
+                    <!-- Game Header / Stats -->
+                    <div
+                        class="absolute top-0 left-0 w-full bg-neutral-950/80 backdrop-blur-md px-6 py-4 flex justify-between items-center border-b border-neutral-800 z-20">
+                        <div class="flex space-x-6">
+                            <div class="text-left">
+                                <p class="text-[10px] text-neutral-500 uppercase tracking-widest">Puntos</p>
+                                <p id="game-score" class="font-oswald text-xl font-bold text-spideyRed-glow">000</p>
+                            </div>
+                            <div class="text-left">
+                                <p class="text-[10px] text-neutral-500 uppercase tracking-widest">Precisión</p>
+                                <p id="game-accuracy" class="font-oswald text-xl font-bold text-white">100%</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <span id="game-status"
+                                class="text-xs bg-emerald-500/20 text-emerald-400 px-3 py-1 rounded-full border border-emerald-500/30 font-semibold animate-pulse">SISTEMA
+                                ONLINE</span>
+                            <button id="btn-restart-game"
+                                class="p-2 hover:bg-neutral-800 rounded-lg transition text-neutral-400 hover:text-white"
+                                title="Reiniciar Simulador">
+                                <i class="fa-solid fa-rotate-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Main Canvas Game Area -->
+                    <div
+                        class="relative aspect-video w-full bg-neutral-950 flex justify-center items-center cursor-crosshair">
+                        <!-- Canvas -->
+                        <canvas id="game-canvas" class="absolute inset-0 w-full h-full z-10"></canvas>
+
+                        <!-- Start Game Screen Overlay -->
+                        <div id="game-start-screen"
+                            class="absolute inset-0 bg-neutral-950/90 z-20 flex flex-col justify-center items-center p-6 text-center transition-all duration-300">
+                            <div
+                                class="w-16 h-16 bg-spideyRed/20 text-spideyRed rounded-full flex justify-center items-center text-2xl mb-4 border border-spideyRed/30 animate-pulse">
+                                <i class="fa-solid fa-gamepad"></i>
+                            </div>
+                            <h4 class="font-oswald text-2xl font-bold mb-2 uppercase">SIMULADOR LISTO PARA INICIAR</h4>
+                            <p class="text-neutral-400 text-sm max-w-sm mb-6">Demostrá tu velocidad como lanzarredes
+                                profesional. No dejes que los drones de los villanos escapen de la pantalla.</p>
+                            <button id="btn-start-game"
+                                class="bg-spideyRed hover:bg-spideyRed-dark text-white font-oswald text-md px-6 py-3 rounded-xl tracking-wider font-semibold transition-all shadow-lg shadow-spideyRed/30 hover:scale-105">
+                                COMENZAR ENTRENAMIENTO
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Game Instructions/Footer -->
+                    <div
+                        class="bg-neutral-950/80 px-6 py-3 flex justify-between items-center text-xs text-neutral-500 border-t border-neutral-800">
+                        <span><i class="fa-regular fa-hand-pointer mr-1"></i> CLICK EN LA PANTALLA PARA DISPARAR</span>
+                        <span>DIFICULTAD: DINÁMICA</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- IMMERSIVE FOOTER -->
+        <footer
+            class="bg-spideyBlack/90 border-t border-neutral-900 py-16 px-6 md:px-12 relative z-10 backdrop-blur-md">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+                <div class="flex items-center space-x-3">
+                    <!-- Classic Spider Logo matching the Peter Parker card in Footer -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="2.5em" height="2.5em" viewBox="0 0 512 512">
+                        <path d="M0 0h512v512H0z" fill="none" />
+                        <path fill="currentColor"
+                            d="M256 24c-96 0-160 80-160 160c0 192 80 304 160 304s160-112 160-304c0-80-64-160-160-160M128 168c7.8 32 35 91.9 96 128l-48 48c-67.7-41.1-64-144-48-176m256 0c16 32 19.7 134.9-48 176l-48-48c61-36.1 88.2-96 96-128" />
+                    </svg>
+                    <div>
+                        <span class="font-oswald text-2xl font-bold tracking-widest text-white uppercase">SPIDEY<span
+                                class="text-spideyRed">WEB</span></span>
+                        <p class="text-xs text-neutral-500 font-mono mt-1">PROYECTO INTERACTIVO DE FANS © 2026</p>
+                    </div>
+                </div>
+
+                <div class="flex space-x-6 text-xl text-neutral-400">
+                    <a href="https://github.com" target="_blank" class="hover:text-spideyRed transition duration-300"><i
+                            class="fa-brands fa-github"></i></a>
+                    <a href="https://twitter.com" target="_blank"
+                        class="hover:text-spideyRed transition duration-300"><i class="fa-brands fa-twitter"></i></a>
+                    <a href="https://instagram.com" target="_blank"
+                        class="hover:text-spideyRed transition duration-300"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="https://youtube.com" target="_blank"
+                        class="hover:text-spideyRed transition duration-300"><i class="fa-brands fa-youtube"></i></a>
+                </div>
+
+                <div class="text-center md:text-right text-xs text-neutral-500">
+                    <p>Diseñado con pasión por el multiverso arácnido.</p>
+                    <p class="mt-1">Desarrollado con Three.js, GSAP y Tailwind CSS.</p>
+                </div>
+            </div>
+        </footer>
+
+    </main>
+
+    <!-- Declarar handleImageError como propiedad del objeto global window ANTES de las librerías -->
+    <script>
+        window.handleImageError = function (image) {
+            const fallbackSrc = image.dataset.fallback;
+            if (fallbackSrc && image.src !== fallbackSrc) {
+                // Hacer el fallback a la url de demostración segura
+                image.src = fallbackSrc;
+            } else {
+                // Si la demo también falla, ocultar la imagen y mostrar el vector alternativo
+                image.classList.add('opacity-0');
+                const fallbackEl = document.getElementById('suit-svg-fallback');
+                if (fallbackEl) {
+                    fallbackEl.classList.remove('opacity-0');
+                    fallbackEl.classList.add('opacity-100');
+                }
+            }
+        };
+    </script>
+
+    <!-- Libraries Needed: GSAP, ScrollTrigger, Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <script>
+        // Ensure ScrollTrigger is registered
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Global Variables
+        let scene, camera, renderer;
+        let spiderWeb, centralEmblem;
+        let currentUniverseColor = '#e21b22'; // Default Spider-Man Red
+        let universeColorMap = {
+            'peter': '#e21b22', // Red
+            'miles': '#e50914', // Miles Crimson Red/Black
+            'gwen': '#ff7ebb'   // Gwen Pink
+        };
+
+        // =========================================================================
+        // COPIA Y REEMPLAZA LAS RUTAS DE TUS IMÁGENES DESCARGADAS EN "imagePath"
+        // =========================================================================
+        const suitsData = {
+            classic: {
+                title: 'TRAJE CLÁSICO',
+                subtitle: 'El guardián tradicional de Nueva York',
+                desc: 'El traje clásico icónico de Peter Parker. Tejido elástico sintético con refuerzo de kevlar de bajo impacto. Ideal para una agilidad óptima y balanceo fluido en los rascacielos.',
+                protect: '65%',
+                agile: '98%',
+                tech: '40%',
+                serial: 'MODELO: PP-616-CLASSIC',
+                color: '#e21b22',
+
+                // Pon aquí tu ruta de imagen local descargada (Ejemplo: 'img/clasico.png')
+                imagePath: 'img/spider-man clasico.jpeg',
+
+                // Demostración segura por si aún no descargas el archivo localmente
+                demoFallback: 'https://placehold.co/600x800/1a0404/ffffff?text=Traje+Clasico',
+                svgPath: `<path d="M256 92c-59.6 0-108 48.4-108 108s48.4 108 108 108 108-48.4 108-108-48.4-108-108-108z"/>`
+            },
+            symbiote: {
+                title: 'TRAJE SIMBIONTE',
+                subtitle: 'Poder puro desatado del espacio exterior',
+                desc: 'Compuesto por un organismo alienígena líquido. Otorga fuerza sobrehumana exponencial, generación de telaraña orgánica ilimitada y curación acelerada, pero a cambio de la estabilidad mental del portador.',
+                protect: '95%',
+                agile: '95%',
+                tech: '0%',
+                serial: 'MODELO: SYM-001-KLYNTAR',
+                color: '#1a1a1a',
+
+                // Pon aquí tu ruta de imagen local descargada (Ejemplo: 'img/simbionte.png')
+                imagePath: 'img/SpiderMan-simbionte.jpeg',
+
+                // Demostración segura por si aún no descargas el archivo localmente
+                demoFallback: 'https://placehold.co/600x800/030303/ffffff?text=Traje+Simbionte',
+                svgPath: `<path d="M256 92c-59.6 0-108 48.4-108 108s48.4 108 108 108 108-48.4 108-108-48.4-108-108-108z"/>`
+            },
+            ironspider: {
+                title: 'IRON SPIDER SUIT',
+                subtitle: 'Armadura avanzada Stark Tech',
+                desc: 'Diseñada por Tony Stark. Compuesta de nano-tecnología de titanio líquido. Cuenta con 4 brazos mecánicos articulados (Warp-Pins), sistemas de filtrado avanzados y blindaje antibalas.',
+                protect: '90%',
+                agile: '78%',
+                tech: '99%',
+                serial: 'MODELO: A-15- Stark-Nano',
+                color: '#d4af37',
+
+                // Pon aquí tu ruta de imagen local descargada (Ejemplo: 'img/ironspider.png')
+                imagePath: 'img/Iron-Spiderman.jpeg',
+
+                // Demostración segura por si aún no descargas el archivo localmente
+                demoFallback: 'https://placehold.co/600x800/1c1802/ffffff?text=Iron+Spider',
+                svgPath: `<path d="M256 92c-59.6 0-108 48.4-108 108s48.4 108 108 108 108-48.4 108-108-48.4-108-108-108z"/>`
+            }
+        };
+
+        function init3D() {
+            const container = document.getElementById('canvas-container');
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+
+            // Scene Creation
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2('#0a0a0c', 0.012);
+
+            // Camera Setup
+            camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 1000);
+            camera.position.z = 80;
+
+            // Renderer Configuration
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setClearColor(scene.fog.color);
+            container.appendChild(renderer.domElement);
+
+            // Web-spinning Generation Function (The Spider-Web)
+            buildSpiderWeb3D();
+
+            // Central Glowing Spider Symbol (Procedural 3D Mesh Composite)
+            buildCentralEmblem3D();
+
+            // Lights Addition
+            const ambientLight = new THREE.AmbientLight('#ffffff', 0.2);
+            scene.add(ambientLight);
+
+            const pointLight = new THREE.PointLight('#ff333a', 2, 100);
+            pointLight.position.set(0, 0, 30);
+            scene.add(pointLight);
+
+            const universeGlow = new THREE.PointLight('#005a9c', 3, 200);
+            universeGlow.position.set(0, 0, -50);
+            scene.add(universeGlow);
+
+            // Save references for dynamic lighting changes
+            scene.userData = { pointLight, universeGlow };
+
+            // Initialize Camera Scroll Animation once camera has been defined
+            initScrollAnimation();
+
+            // Start Animation Loop
+            animate3D();
+        }
+
+        function buildSpiderWeb3D() {
+            spiderWeb = new THREE.Group();
+
+            const linesMaterial = new THREE.LineBasicMaterial({
+                color: 0x444455,
+                transparent: true,
+                opacity: 0.35,
+                linewidth: 1
+            });
+
+            const pointsMaterial = new THREE.PointsMaterial({
+                color: 0xe21b22,
+                size: 0.6,
+                transparent: true,
+                opacity: 0.8
+            });
+
+            const webGeometry = new THREE.BufferGeometry();
+            const webPositions = [];
+            const particlePositions = [];
+
+            // 1. Radiating Structural Lines of the Web
+            const radiatingRaysCount = 18;
+            const depthSteps = 40;
+            const rayLength = 120;
+
+            for (let i = 0; i < radiatingRaysCount; i++) {
+                const angle = (i / radiatingRaysCount) * Math.PI * 2;
+                const cos = Math.cos(angle);
+                const sin = Math.sin(angle);
+
+                // Add points along the radiating line drifting into negative Z (depth)
+                for (let j = 0; j < depthSteps; j++) {
+                    const ratio = j / depthSteps;
+                    const r = ratio * rayLength;
+                    const z = -ratio * 180; // deep tunnel effect
+
+                    webPositions.push(0, 0, 0); // Start
+                    webPositions.push(r * cos, r * sin, z); // End
+
+                    // Floating nodes/particles
+                    if (j > 0 && j % 3 === 0) {
+                        particlePositions.push(r * cos + (Math.random() - 0.5) * 2, r * sin + (Math.random() - 0.5) * 2, z + (Math.random() - 0.5) * 2);
+                    }
+                }
+            }
+
+            // 2. Concentric Connective Spiral Rings
+            const ringCount = 15;
+            for (let rIndex = 1; rIndex <= ringCount; rIndex++) {
+                const radius = (rIndex / ringCount) * rayLength;
+                const z = -(rIndex / ringCount) * 150;
+
+                for (let i = 0; i < radiatingRaysCount; i++) {
+                    const angle1 = (i / radiatingRaysCount) * Math.PI * 2;
+                    const angle2 = (((i + 1) % radiatingRaysCount) / radiatingRaysCount) * Math.PI * 2;
+
+                    // Wave effect to make web look realistic/imperfect
+                    const wave1 = 1 + Math.sin(i * 1.5) * 0.05;
+                    const wave2 = 1 + Math.sin(((i + 1) % radiatingRaysCount) * 1.5) * 0.05;
+
+                    webPositions.push(radius * Math.cos(angle1) * wave1, radius * Math.sin(angle1) * wave1, z);
+                    webPositions.push(radius * Math.cos(angle2) * wave2, radius * Math.sin(angle2) * wave2, z);
+                }
+            }
+
+            // Bind structured arrays to buffer geometry
+            webGeometry.setAttribute('position', new THREE.Float32BufferAttribute(webPositions, 3));
+            const webLines = new THREE.LineSegments(webGeometry, linesMaterial);
+            spiderWeb.add(webLines);
+
+            // Bind particles
+            const particleGeometry = new THREE.BufferGeometry();
+            particleGeometry.setAttribute('position', new THREE.Float32BufferAttribute(particlePositions, 3));
+            const webNodes = new THREE.Points(particleGeometry, pointsMaterial);
+            spiderWeb.add(webNodes);
+
+            scene.add(spiderWeb);
+            scene.userData.webNodes = webNodes; // Reference to animate color
+            scene.userData.webLines = webLines; // Reference to animate line color
+        }
+
+        function buildCentralEmblem3D() {
+            centralEmblem = new THREE.Group();
+
+            // Materials
+            const metalMaterial = new THREE.MeshStandardMaterial({
+                color: 0xe21b22,
+                metalness: 0.9,
+                roughness: 0.1,
+                emissive: 0x3a0002,
+                emissiveIntensity: 0.5
+            });
+
+            // Head & Body of the Spider
+            const bodyGeom = new THREE.SphereGeometry(4, 32, 32);
+            bodyGeom.scale(1, 1.6, 0.5);
+            const bodyMesh = new THREE.Mesh(bodyGeom, metalMaterial);
+            centralEmblem.add(bodyMesh);
+
+            const headGeom = new THREE.SphereGeometry(1.8, 32, 32);
+            headGeom.scale(1, 1.2, 0.7);
+            const headMesh = new THREE.Mesh(headGeom, metalMaterial);
+            headMesh.position.y = 8;
+            centralEmblem.add(headMesh);
+
+            // Procedural curved legs creation
+            const legsGroup = new THREE.Group();
+            const legSegments = 16;
+
+            // Build 8 legs
+            for (let side = -1; side <= 1; side += 2) { // Left and right
+                for (let i = 0; i < 4; i++) { // 4 legs on each side
+                    const points = [];
+                    const angle = 0.2 + (i * 0.25); // Angular offset
+
+                    // Create curved points for the legs
+                    for (let j = 0; j <= legSegments; j++) {
+                        const t = j / legSegments;
+                        const x = side * (4 + Math.sin(t * Math.PI) * (12 - i * 1.5) + t * (side * 2));
+                        // Upper legs curve upwards first, lower legs curve downwards
+                        const curveDir = i >= 2 ? -1.2 : 1;
+                        const y = (4 - i * 3) + Math.sin(t * Math.PI * 0.8) * 6 * curveDir - t * 4;
+                        const z = -t * 4 + Math.sin(t * Math.PI) * 2;
+
+                        points.push(new THREE.Vector3(x, y, z));
+                    }
+
+                    // Convert points into a TubeGeometry for perfect 3D volume
+                    const curve = new THREE.CatmullRomCurve3(points);
+                    const legGeom = new THREE.TubeGeometry(curve, 20, 0.35 - (i * 0.05), 8, false);
+                    const legMesh = new THREE.Mesh(legGeom, metalMaterial);
+                    legsGroup.add(legMesh);
+                }
+            }
+
+            centralEmblem.add(legsGroup);
+            centralEmblem.position.set(0, 0, 15); // Place in front of the web tunnel
+            scene.add(centralEmblem);
+            scene.userData.metalMaterial = metalMaterial; // Reference to animate material color
+        }
+
+        // Mouse/Touch Tracking Variables
+        let mouseX = 0, mouseY = 0;
+        let targetX = 0, targetY = 0;
+        const windowHalfX = window.innerWidth / 2;
+        const windowHalfY = window.innerHeight / 2;
+
+        document.addEventListener('mousemove', (event) => {
+            mouseX = (event.clientX - windowHalfX) * 0.05;
+            mouseY = (event.clientY - windowHalfY) * 0.05;
+        });
+
+        // Touch support for mobile interaction
+        document.addEventListener('touchmove', (event) => {
+            if (event.touches.length === 1) {
+                mouseX = (event.touches[0].clientX - windowHalfX) * 0.05;
+                mouseY = (event.touches[0].clientY - windowHalfY) * 0.05;
+            }
+        }, { passive: true });
+
+        // Animation Loop 3D
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+
+            // Interpolate coordinates (Lag/damping for ultra smooth motion)
+            targetX += (mouseX - targetX) * 0.05;
+            targetY += (mouseY - targetY) * 0.05;
+
+            // Camera reacts subtly to mouse movements
+            if (camera) {
+                camera.position.x = targetX * 0.5;
+                camera.position.y = -targetY * 0.5;
+                camera.lookAt(0, 0, camera.position.z - 60);
+            }
+
+            // Rotate components gently
+            if (spiderWeb) {
+                spiderWeb.rotation.z += 0.0008;
+            }
+            if (centralEmblem) {
+                // Gentle floating wobble
+                centralEmblem.rotation.y = targetX * 0.15 + Math.sin(Date.now() * 0.001) * 0.05;
+                centralEmblem.rotation.x = -targetY * 0.15 + Math.cos(Date.now() * 0.001) * 0.05;
+                centralEmblem.position.y = Math.sin(Date.now() * 0.0015) * 1.5;
+            }
+
+            if (renderer && scene && camera) {
+                renderer.render(scene, camera);
+            }
+        }
+
+        // Resize Event Handler
+        window.addEventListener('resize', () => {
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+
+            if (camera) {
+                camera.aspect = width / height;
+                camera.updateProjectionMatrix();
+            }
+
+            if (renderer) {
+                renderer.setSize(width, height);
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            }
+        });
+
+        // Dynamic scroll animation: Zoom the 3D web as user scrolls
+        function initScrollAnimation() {
+            if (!camera) return;
+
+            gsap.to(camera.position, {
+                z: -120, // Zooms deep down the spiderweb tunnel
+                scrollTrigger: {
+                    trigger: "body",
+                    start: "top top",
+                    end: "bottom bottom",
+                    scrub: 1.5, // Damping factor for scroll matching
+                    onUpdate: (self) => {
+                        // Update header background based on scroll progress
+                        const header = document.getElementById('main-header');
+                        if (self.progress > 0.05) {
+                            header.classList.add('bg-spideyBlack/95', 'backdrop-blur-md', 'shadow-md');
+                        } else {
+                            header.classList.remove('bg-spideyBlack/95', 'backdrop-blur-md', 'shadow-md');
+                        }
+
+                        // Update UI top progress bar
+                        document.getElementById('scroll-progress').style.width = `${self.progress * 100}%`;
+                    }
+                }
+            });
+        }
+
+        // Parallax section fades
+        gsap.utils.toArray('section').forEach((section, index) => {
+            if (index === 0) return; // Skip Hero
+
+            gsap.from(section.querySelector('div'), {
+                opacity: 0,
+                y: 100,
+                scale: 0.95,
+                duration: 1,
+                scrollTrigger: {
+                    trigger: section,
+                    start: "top 80%",
+                    end: "top 40%",
+                    scrub: true
+                }
+            });
+        });
+
+        // Procedural Lightning bolts generator for Miles Morales Venom Blast
+        function triggerMilesLightningEffect() {
+            const flashContainer = document.getElementById('dimension-flash');
+            
+            // Generate multiple procedural jagged bolts
+            const boltCount = 4;
+            for (let b = 0; b < boltCount; b++) {
+                setTimeout(() => {
+                    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                    svg.setAttribute("class", "absolute inset-0 w-full h-full pointer-events-none z-50");
+                    svg.setAttribute("viewBox", `0 0 ${window.innerWidth} ${window.innerHeight}`);
+                    
+                    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                    path.setAttribute("stroke", Math.random() > 0.4 ? "#ffea37" : "#ff3a3a"); // Yellow and Red Bio-electricity
+                    path.setAttribute("stroke-width", Math.random() * 3 + 3);
+                    path.setAttribute("fill", "none");
+                    path.setAttribute("filter", "drop-shadow(0 0 10px #ffea37) drop-shadow(0 0 20px #e50914)");
+                    
+                    // Jagged lightning path generation
+                    let startX = Math.random() * window.innerWidth;
+                    let startY = 0;
+                    let d = `M ${startX} ${startY}`;
+                    let segments = 12;
+                    let segmentHeight = window.innerHeight / segments;
+                    
+                    for (let s = 1; s <= segments; s++) {
+                        let targetX = startX + (Math.random() - 0.5) * 160;
+                        let targetY = s * segmentHeight;
+                        d += ` L ${targetX} ${targetY}`;
+                        startX = targetX;
+                    }
+                    
+                    path.setAttribute("d", d);
+                    svg.appendChild(path);
+                    flashContainer.appendChild(svg);
+                    
+                    // Rapid Flicker and removal animation
+                    gsap.timeline({ onComplete: () => svg.remove() })
+                        .to(svg, { opacity: 1, duration: 0.04 })
+                        .to(svg, { opacity: 0.1, duration: 0.03 })
+                        .to(svg, { opacity: 1, duration: 0.04 })
+                        .to(svg, { opacity: 0.3, duration: 0.04 })
+                        .to(svg, { opacity: 0.9, duration: 0.03 })
+                        .to(svg, { opacity: 0, duration: 0.25, ease: "power2.out" });
+                }, b * 120);
+            }
+        }
+
+        // Dynamic universe and color sintonización
+        function changeUniverse(universeName, event) {
+            const color = universeColorMap[universeName];
+            currentUniverseColor = color;
+
+            // Trigger visual fullscreen rift flash
+            const flashEl = document.getElementById('dimension-flash');
+            if (flashEl) {
+                flashEl.style.backgroundColor = color;
+                
+                if (universeName === 'miles') {
+                    // Unique high frequency flickering bio-electric surge for Miles Morales
+                    gsap.timeline()
+                        .to(flashEl, { opacity: 0.75, duration: 0.04 })
+                        .to(flashEl, { opacity: 0.15, duration: 0.03 })
+                        .to(flashEl, { opacity: 0.65, duration: 0.04 })
+                        .to(flashEl, { opacity: 0.2, duration: 0.05 })
+                        .to(flashEl, { opacity: 0.8, duration: 0.04 })
+                        .to(flashEl, { opacity: 0, duration: 0.6, ease: "power1.inOut" });
+                    
+                    // Launch beautiful lightning bolts across screen
+                    triggerMilesLightningEffect();
+                } else {
+                    // Smooth dimensional fade flash for Peter and Gwen
+                    gsap.timeline()
+                        .to(flashEl, { opacity: 0.45, duration: 0.1, ease: "power2.out" })
+                        .to(flashEl, { opacity: 0, duration: 0.5, ease: "power2.inOut" });
+                }
+            }
+
+            // Translate HEX to ThreeJS Colors beautifully with GSAP
+            const targetColor = new THREE.Color(color);
+
+            if (scene) {
+                // 1. Animate pointLight colors
+                if (scene.userData.pointLight) {
+                    gsap.to(scene.userData.pointLight.color, { r: targetColor.r, g: targetColor.g, b: targetColor.b, duration: 1.2, ease: "power2.out" });
+                }
+
+                // 2. Animate secondary universeGlow colors
+                if (scene.userData.universeGlow) {
+                    let secondaryColor = new THREE.Color(color);
+                    if (universeName === 'miles') secondaryColor.set('#3a0002');
+                    if (universeName === 'gwen') secondaryColor.set('#00f0ff');
+                    gsap.to(scene.userData.universeGlow.color, { r: secondaryColor.r, g: secondaryColor.g, b: secondaryColor.b, duration: 1.2, ease: "power2.out" });
+                }
+
+                // 3. Animate 3D Web Lines color
+                if (scene.userData.webLines) {
+                    let webLineTarget = new THREE.Color(color).multiplyScalar(0.4); // slightly dimmer lines
+                    gsap.to(scene.userData.webLines.material.color, { r: webLineTarget.r, g: webLineTarget.g, b: webLineTarget.b, duration: 1.2 });
+                }
+
+                // 4. Animate 3D Web glowing nodes (particles)
+                if (scene.userData.webNodes) {
+                    gsap.to(scene.userData.webNodes.material.color, { r: targetColor.r, g: targetColor.g, b: targetColor.b, duration: 1.2 });
+                }
+
+                // 5. Animate Central Metal Emblem colors dynamically
+                if (scene.userData.metalMaterial) {
+                    let emblemColor = new THREE.Color(color);
+                    let emissiveColor = new THREE.Color(color).multiplyScalar(0.25);
+                    gsap.to(scene.userData.metalMaterial.color, { r: emblemColor.r, g: emblemColor.g, b: emblemColor.b, duration: 1.2 });
+                    gsap.to(scene.userData.metalMaterial.emissive, { r: emissiveColor.r, g: emissiveColor.g, b: emissiveColor.b, duration: 1.2 });
+                }
+
+                // 6. Animate Three.js Fog color to match the environment
+                let fogTargetColor = new THREE.Color('#0a0a0c');
+                if (universeName === 'peter') fogTargetColor.set('#100506');
+                if (universeName === 'miles') fogTargetColor.set('#080203');
+                if (universeName === 'gwen') fogTargetColor.set('#0a040b');
+
+                gsap.to(scene.fog.color, {
+                    r: fogTargetColor.r,
+                    g: fogTargetColor.g,
+                    b: fogTargetColor.b,
+                    duration: 1.5,
+                    onUpdate: () => {
+                        renderer.setClearColor(scene.fog.color);
+                    }
+                });
+            }
+
+            // Animate Central Spider emblem scale bump (heartbeat effect)
+            if (centralEmblem) {
+                gsap.timeline()
+                    .to(centralEmblem.scale, { x: 1.25, y: 1.25, z: 1.25, duration: 0.15, ease: "power2.out" })
+                    .to(centralEmblem.scale, { x: 1.0, y: 1.0, z: 1.0, duration: 0.5, ease: "power2.inOut" });
+            }
+
+            // Update UI Hero Card active indicators
+            const cards = document.querySelectorAll('.hero-card');
+            cards.forEach(card => {
+                // Clear active styles
+                card.classList.remove('border-spideyRed/70', 'border-milesRed/70', 'border-gwenPink/70', 'shadow-[0_0_30px_rgba(226,27,34,0.3)]', 'shadow-[0_0_30px_rgba(229,9,20,0.3)]', 'shadow-[0_0_30px_rgba(255,126,187,0.3)]');
+                card.classList.add('border-neutral-800/80');
+
+                // Clear active text colors
+                const h4 = card.querySelector('h4');
+                h4.className = "font-oswald text-3xl font-bold mb-2 text-white transition";
+
+                // Reset badge text
+                const badge = card.querySelector('.status-badge');
+                badge.innerText = "Sintonizar";
+                badge.className = "status-badge font-oswald text-[11px] tracking-widest bg-neutral-800 text-neutral-500 px-3 py-1.5 rounded-full font-bold uppercase";
+            });
+
+            // Activate current card
+            const currentCard = document.getElementById(`card-${universeName}`);
+            if (currentCard) {
+                currentCard.classList.remove('border-neutral-800/80');
+
+                const activeBadge = currentCard.querySelector('.status-badge');
+                activeBadge.innerText = "● Sintonizado";
+
+                if (universeName === 'peter') {
+                    currentCard.classList.add('border-spideyRed/70', 'shadow-[0_0_30px_rgba(226,27,34,0.3)]');
+                    activeBadge.className = "status-badge font-oswald text-[11px] tracking-widest bg-spideyRed/30 text-spideyRed px-3 py-1.5 rounded-full font-bold uppercase animate-pulse";
+                } else if (universeName === 'miles') {
+                    currentCard.classList.add('border-milesRed/70', 'shadow-[0_0_30px_rgba(229,9,20,0.3)]');
+                    currentCard.querySelector('h4').classList.add('text-milesRed');
+                    activeBadge.className = "status-badge font-oswald text-[11px] tracking-widest bg-milesRed/30 text-milesRed px-3 py-1.5 rounded-full font-bold uppercase animate-pulse";
+                } else if (universeName === 'gwen') {
+                    currentCard.classList.add('border-gwenPink/70', 'shadow-[0_0_30px_rgba(255,126,187,0.3)]');
+                    currentCard.querySelector('h4').classList.add('text-gwenPink');
+                    activeBadge.className = "status-badge font-oswald text-[11px] tracking-widest bg-gwenPink/30 text-gwenPink px-3 py-1.5 rounded-full font-bold uppercase animate-pulse";
+                }
+
+                // Animate Stats re-filling elegantly
+                const stats = currentCard.querySelectorAll('.h-full');
+                stats.forEach(bar => {
+                    const widthVal = bar.style.width || "100%";
+                    gsap.fromTo(bar, { width: "0%" }, { width: widthVal, duration: 0.8, ease: "power2.out" });
+                });
+            }
+        }
+
+        function selectSuit(suitKey) {
+            const suit = suitsData[suitKey];
+            if (!suit) return;
+
+            // Update suit selection button styling
+            document.querySelectorAll('.suit-btn').forEach(btn => {
+                btn.classList.add('border-transparent', 'text-neutral-400');
+                btn.classList.remove('text-white');
+                btn.style.borderColor = 'transparent';
+                btn.style.boxShadow = 'none';
+            });
+
+            const activeBtn = document.getElementById(`btn-suit-${suitKey}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('border-transparent', 'text-neutral-400');
+                activeBtn.classList.add('text-white');
+                activeBtn.style.borderColor = suit.color;
+
+                // Active solid box shadow according to theme color
+                if (suitKey === 'classic') activeBtn.style.boxShadow = '0 0 15px rgba(226, 27, 34, 0.4)';
+                if (suitKey === 'symbiote') activeBtn.style.boxShadow = '0 0 15px rgba(255, 255, 255, 0.15)';
+                if (suitKey === 'ironspider') activeBtn.style.boxShadow = '0 0 15px rgba(234, 179, 8, 0.4)';
+            }
+
+            const detailsCard = document.getElementById('suit-detail-card');
+            const imgEl = document.getElementById('suit-local-image');
+            const fallbackEl = document.getElementById('suit-svg-fallback');
+            const textGroup = detailsCard.querySelector('.suit-content-animate');
+            const statsGroup = detailsCard.querySelector('.suit-stats-animate');
+
+            // HIGH-END STAGGERED HOLOGRAPHIC TRANSITION
+            // Fade out current assets gracefully
+            gsap.timeline()
+                .to([textGroup, statsGroup], { opacity: 0, y: 15, duration: 0.18, ease: "power1.in", stagger: 0.05 })
+                .to(imgEl, { opacity: 0, scale: 0.92, rotate: -2, duration: 0.18, ease: "power1.in" }, "-=0.15")
+                .call(() => {
+                    // Update content while hidden
+                    document.getElementById('suit-title').innerText = suit.title;
+                    document.getElementById('suit-subtitle').innerText = suit.subtitle;
+                    document.getElementById('suit-desc').innerText = suit.desc;
+                    document.getElementById('stat-protect').innerText = suit.protect;
+                    document.getElementById('stat-agile').innerText = suit.agile;
+                    document.getElementById('stat-tech').innerText = suit.tech;
+                    document.getElementById('suit-serial').innerText = suit.serial;
+
+                    document.getElementById('suit-subtitle').style.color = suit.color;
+                    document.getElementById('suit-serial').style.color = suit.color;
+                    document.getElementById('suit-glow-bg').style.backgroundColor = `${suit.color}15`;
+
+                    // Update Image Source & Fallbacks
+                    imgEl.src = suit.imagePath;
+                    imgEl.dataset.fallback = suit.demoFallback;
+
+                    // Render Vector SVG Fallback
+                    document.getElementById('suit-svg-icon').innerHTML = `
+                        <svg class="w-full h-full" viewBox="0 0 512 512" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M435.1 161.9c-11.4-13.4-31-15.3-44.4-4L351.6 189c-5.7-18.3-13.2-35.4-22.3-51.1l54.4-45.3c13.4-11.2 15.3-30.8 4.1-44.2-11.2-13.4-30.8-15.3-44.2-4.1l-63.5 53C273.1 92 264.7 92 256 92s-17.1 0-24.1 5.3l-63.5-53c-13.4-11.2-33-9.3-44.2 4.1-11.2 13.4-9.3 33 4.1 44.2l54.4 45.3c-9.1 15.7-16.7 32.8-22.3 51.1L121.3 158c-13.4-11.3-33-9.4-44.4 4-11.3 13.4-9.4 33 4 44.4l41 34.2c-2.3 12.8-3.6 26.2-3.6 40s1.3 27.2 3.6 40l-41 34.2c-13.4 11.2-15.3 30.8-4.1 44.2s30.8 15.3 44.2 4.1l54.4-45.3c9.1 15.7 16.7 32.8-22.3 51.1l-54.4 45.3c-13.4 11.2-15.3 30.8-4.1 44.2 11.2 13.4 30.8 15.3 44.2 4.1l63.5-53c7 5.3 15.4 5.3 24.1 5.3s17.1 0 24.1-5.3l63.5 53c13.4 11.2 33 9.3 44.2-4.1 11.2-13.4 9.3-33-4.1-44.2l-54.4-45.3c9.1-15.7 16.7-32.8-22.3-51.1l54.4 45.3c13.4 11.2 33 9.3 44.2-4.1s9.3-33-4.1-44.2l-41-34.2c2.3-12.8 3.6-26.2 3.6-40s-1.3-27.2-3.6-40l41-34.2c13.4-11.4 15.3-31 4-44.4zM256 364c-59.6 0-108-48.4-108-108s48.4-108 108-108 108 48.4 108 108-48.4 108-108 108z"/>
+                        </svg>
+                    `;
+                    document.getElementById('suit-svg-icon').style.color = suit.color;
+                    document.getElementById('suit-graphic-container').style.borderColor = `${suit.color}40`;
+                })
+                .to([textGroup, statsGroup], { opacity: 1, y: 0, duration: 0.45, ease: "power2.out", stagger: 0.08 })
+                .to(imgEl, { opacity: 1, scale: 1, rotate: 0, duration: 0.45, ease: "power2.out" }, "-=0.3");
+
+            // Clean image onLoad trigger
+            imgEl.onload = function () {
+                gsap.to(imgEl, { opacity: 1, scale: 1, duration: 0.35, ease: "power2.out" });
+                fallbackEl.classList.add('opacity-0');
+                fallbackEl.classList.remove('opacity-100');
+            };
+        }
+
+
+        const spideySenseBtn = document.getElementById('spidey-sense-trigger');
+        const overlay = document.getElementById('spidey-sense-overlay');
+        let senseActive = false;
+
+        spideySenseBtn.addEventListener('click', () => {
+            if (senseActive) return;
+            senseActive = true;
+
+            // Activate visual full tingling warning
+            overlay.classList.remove('opacity-0');
+            overlay.classList.add('opacity-100', 'spidey-sense-active');
+
+            // Quick flashing warning header animations
+            gsap.timeline()
+                .to('body', { backgroundColor: '#1f1300', duration: 0.1, yoyo: true, repeat: 5 })
+                .to('body', { backgroundColor: '#0a0a0c', duration: 0.2 });
+
+            // Animate camera shake
+            if (camera) {
+                gsap.timeline({
+                    repeat: 8,
+                    yoyo: true,
+                    onComplete: () => {
+                        // Restores camera and overlay states cleanly
+                        if (camera) {
+                            camera.position.x = 0;
+                            camera.position.y = 0;
+                        }
+                        overlay.classList.add('opacity-0');
+                        overlay.classList.remove('opacity-100', 'spidey-sense-active');
+                        senseActive = false;
+                    }
+                })
+                    .to(camera.position, { x: "+=2", y: "+=1.5", duration: 0.05 })
+                    .to(camera.position, { x: "-=4", y: "-=3", duration: 0.05 });
+            } else {
+                overlay.classList.add('opacity-0');
+                overlay.classList.remove('opacity-100', 'spidey-sense-active');
+                senseActive = false;
+            }
+        });
+
+
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const startScreen = document.getElementById('game-start-screen');
+        const btnStart = document.getElementById('btn-start-game');
+        const btnRestart = document.getElementById('btn-restart-game');
+        const scoreLabel = document.getElementById('game-score');
+        const accuracyLabel = document.getElementById('game-accuracy');
+
+        let gameActive = false;
+        let score = 0;
+        let shotsFired = 0;
+        let shotsHit = 0;
+        let enemies = [];
+        let webs = [];
+        let particles = [];
+        let spawnInterval;
+
+        // Custom Resize Canvas
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+        }
+
+        // Initialize Canvas Sizing on resize
+        window.addEventListener('resize', () => {
+            if (gameActive) resizeCanvas();
+        });
+
+        // Click on Hero Web-Shoot button trigger
+        document.getElementById('hero-web-shoot').addEventListener('click', (e) => {
+            // Shoots a temporary stunning web line on main screen
+            const shootEffect = document.createElement('div');
+            shootEffect.style.position = 'fixed';
+            shootEffect.style.left = `${e.clientX}px`;
+            shootEffect.style.top = `${e.clientY}px`;
+            shootEffect.style.width = '4px';
+            shootEffect.style.height = '4px';
+            shootEffect.style.backgroundColor = 'white';
+            shootEffect.style.boxShadow = '0 0 10px white, 0 0 20px #e21b22';
+            shootEffect.style.borderRadius = '50%';
+            shootEffect.style.zIndex = '99';
+            shootEffect.style.pointerEvents = 'none';
+            document.body.appendChild(shootEffect);
+
+            gsap.timeline()
+                .to(shootEffect, {
+                    scale: 30,
+                    opacity: 0,
+                    duration: 0.6,
+                    ease: "power2.out",
+                    onComplete: () => shootEffect.remove()
+                });
+        });
+
+        // ENEMY BLUEPRINTS (SVGs / Designs Drawn inside 2D Canvas)
+        const villainTypes = [
+            { name: 'Dron Duende', color: '#4caf50', radius: 18, pts: 100, symbol: '👹' },
+            { name: 'Dr. Octopus', color: '#ff9800', radius: 22, pts: 150, symbol: '🐙' },
+            { name: 'Venom Cloud', color: '#9c27b0', radius: 25, pts: 200, symbol: '💀' }
+        ];
+
+        class Enemy {
+            constructor() {
+                this.x = Math.random() < 0.5 ? -30 : canvas.width + 30; // Spawns off-screen
+                this.y = Math.random() * (canvas.height - 120) + 60;
+                this.speedX = (Math.random() * 2 + 1.5) * (this.x < 0 ? 1 : -1);
+                this.speedY = Math.sin(this.x) * 1.5;
+                const type = villainTypes[Math.floor(Math.random() * villainTypes.length)];
+                this.color = type.color;
+                this.radius = type.radius;
+                this.pts = type.pts;
+                this.symbol = type.symbol;
+                this.escaped = false;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += Math.sin(this.x * 0.05) * 1.5; // Wobble fly pattern
+
+                // Boundaries Check
+                if ((this.speedX > 0 && this.x > canvas.width + 40) || (this.speedX < 0 && this.x < -40)) {
+                    this.escaped = true;
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.beginPath();
+                // Holographic Circle base
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.strokeStyle = this.color;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Holographic inner circle
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius * 0.7, 0, Math.PI * 2);
+                ctx.fillStyle = `${this.color}20`;
+                ctx.fill();
+
+                // Draw Symbol inside
+                ctx.font = `${this.radius}px Inter`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(this.symbol, this.x, this.y);
+                ctx.restore();
+            }
+        }
+
+        class WebShoot {
+            constructor(startX, startY, targetX, targetY) {
+                this.startX = startX;
+                this.startY = startY;
+                this.x = startX;
+                this.y = startY;
+                this.targetX = targetX;
+                this.targetY = targetY;
+                this.speed = 18;
+                this.alive = true;
+                this.progress = 0;
+
+                const dx = targetX - startX;
+                const dy = targetY - startY;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                this.vx = (dx / dist) * this.speed;
+                this.vy = (dy / dist) * this.speed;
+                this.maxDist = dist;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // Check distance covered
+                const curDx = this.x - this.startX;
+                const curDy = this.y - this.startY;
+                const curDist = Math.sqrt(curDx * curDx + curDy * curDy);
+
+                if (curDist >= this.maxDist) {
+                    this.alive = false;
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(this.startX, this.startY);
+                ctx.lineTo(this.x, this.y);
+                ctx.strokeStyle = '#ffffff';
+                ctx.shadowColor = '#00e5ff';
+                ctx.shadowBlur = 8;
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.vx = (Math.random() - 0.5) * 8;
+                this.vy = (Math.random() - 0.5) * 8;
+                this.radius = Math.random() * 3 + 1;
+                this.color = color;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.05 + 0.02;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.alpha -= this.decay;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function spawnEnemy() {
+            if (!gameActive) return;
+            enemies.push(new Enemy());
+            // Randomly time next spawn for organic feel
+            const nextSpawn = Math.random() * 1200 + 800;
+            spawnInterval = setTimeout(spawnEnemy, nextSpawn);
+        }
+
+        function clickHandler(event) {
+            if (!gameActive) return;
+
+            // Get exact coordinates relative to canvas boundaries
+            const rect = canvas.getBoundingClientRect();
+            const clickX = event.clientX - rect.left;
+            const clickY = event.clientY - rect.top;
+
+            // Web Shooter Origin point (bottom center of trainer)
+            const originX = canvas.width / 2;
+            const originY = canvas.height;
+
+            shotsFired++;
+            webs.push(new WebShoot(originX, originY, clickX, clickY));
+
+            // Hit collision detection
+            let hitAny = false;
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                const enemy = enemies[i];
+                const dx = clickX - enemy.x;
+                const dy = clickY - enemy.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+
+                // Check hit collision
+                if (dist <= enemy.radius + 15) { // generous radius for fun gameplay
+                    hitAny = true;
+                    shotsHit++;
+                    score += enemy.pts;
+
+                    // Update Scoreboard UI
+                    scoreLabel.innerText = String(score).padStart(3, '0');
+
+                    // Spark explosion particles
+                    for (let p = 0; p < 15; p++) {
+                        particles.push(new Particle(enemy.x, enemy.y, enemy.color));
+                    }
+                    // Web splash particles
+                    for (let p = 0; p < 10; p++) {
+                        particles.push(new Particle(enemy.x, enemy.y, '#ffffff'));
+                    }
+
+                    // Remove target
+                    enemies.splice(i, 1);
+                    break;
+                }
+            }
+
+            // Recalculate Acc
+            const acc = shotsFired > 0 ? Math.round((shotsHit / shotsFired) * 100) : 100;
+            accuracyLabel.innerText = `${acc}%`;
+        }
+
+        // Add both Touch and Click triggers for the mini-game
+        canvas.addEventListener('mousedown', clickHandler);
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) {
+                clickHandler(e.touches[0]);
+            }
+        }, { passive: true });
+
+        // Loop Runner Game Frame Updates
+        function gameLoop() {
+            if (!gameActive) return;
+
+            // Clean previous frame
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 1. Render & Update Web Shooter Lines
+            for (let i = webs.length - 1; i >= 0; i--) {
+                const web = webs[i];
+                web.update();
+                web.draw();
+                if (!web.alive) webs.splice(i, 1);
+            }
+
+            // 2. Render & Update Enemy Ships/Targets
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                const enemy = enemies[i];
+                enemy.update();
+                enemy.draw();
+
+                if (enemy.escaped) {
+                    enemies.splice(i, 1);
+                }
+            }
+
+            // 3. Render & Update Particle explosions
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.update();
+                p.draw();
+                if (p.alpha <= 0) particles.splice(i, 1);
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Start & Reset game bindings
+        function startGame() {
+            gameActive = true;
+            score = 0;
+            shotsFired = 0;
+            shotsHit = 0;
+            enemies = [];
+            webs = [];
+            particles = [];
+            scoreLabel.innerText = "000";
+            accuracyLabel.innerText = "100%";
+
+            startScreen.classList.add('opacity-0', 'pointer-events-none');
+            resizeCanvas();
+            spawnEnemy();
+            gameLoop();
+        }
+
+        function restartGame() {
+            clearTimeout(spawnInterval);
+            gameActive = false;
+            startScreen.classList.remove('opacity-0', 'pointer-events-none');
+        }
+
+        btnStart.addEventListener('click', startGame);
+        btnRestart.addEventListener('click', restartGame);
+
+
+        window.onload = function () {
+            // Initiate Three.js
+            init3D();
+
+            // Set Default Suit UI Config and load first image
+            selectSuit('classic');
+        };
+
+    </script>
+</body>
+
+</html>
